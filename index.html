@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Date Calculator</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Date Calc">
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f2f2f7;
+      padding: 20px;
+      padding-bottom: 120px; /* space for bottom images */
+    }
+
+    label {
+      display: block;
+      margin-top: 20px;
+      font-weight: 600;
+    }
+
+    input[type="date"],
+    textarea {
+      width: 100%;
+      font-size: 18px;
+      padding: 10px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      resize: none;
+      height: 70px;
+    }
+
+    /* Bottom image container */
+    .bottom-images {
+      position: fixed;
+      bottom: 10px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 15px;
+      pointer-events: none; /* prevents blocking inputs */
+    }
+
+    .bottom-images img {
+      max-width: 120px;
+      max-height: 60px;
+      object-fit: contain;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <label for="inputDate">Input Date</label>
+  <input type="date" id="inputDate">
+
+  <label for="outputDate">Calculated Date</label>
+  <input type="date" id="outputDate" readonly>
+
+  <label for="reason">Reason</label>
+  <textarea id="reason" readonly></textarea>
+
+  <!-- Image placeholders -->
+  <div class="bottom-images">
+    <img src="Mrbumble.jpg" alt="Left image placeholder">
+    <img src="Moomoo.png" alt="Right image placeholder">
+  </div>
+
+  <script>
+    const input = document.getElementById("inputDate");
+    const output = document.getElementById("outputDate");
+    const reasonBox = document.getElementById("reason");
+
+    function toLocalISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    const today = new Date();
+    input.value = toLocalISO(today);
+
+    function calculate() {
+      if (!input.value) return;
+
+      const inputDate = new Date(input.value + "T00:00:00");
+      const today = new Date();
+
+      const oneYear = new Date(today);
+      oneYear.setFullYear(today.getFullYear() + 1);
+
+      const twoYears = new Date(today);
+      twoYears.setFullYear(today.getFullYear() + 2);
+
+      let result;
+      let reasonText = "";
+
+      if (inputDate < oneYear) {
+        result = new Date(inputDate);
+        reasonText = "Less than 1 year so Manufacturers date";
+      } else if (inputDate <= twoYears) {
+        result = new Date(oneYear);
+        reasonText = "Between 1 and 2 year so todays date plus 1 year";
+      } else {
+        result = new Date(inputDate);
+        result.setFullYear(result.getFullYear() - 1);
+        reasonText = "Over 2 years take 1 year of Manufacturers date";
+      }
+
+      result = new Date(
+        result.getFullYear(),
+        result.getMonth() + 1,
+        0
+      );
+
+      output.value = toLocalISO(result);
+      reasonBox.value = reasonText;
+    }
+
+    input.addEventListener("change", calculate);
+    calculate();
+  </script>
+
+</body>
+</html>
